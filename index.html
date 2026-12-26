@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PANDA GAME</title>
+<style>
+:root{--green:#2bf51e;--navy:#010c38;--white:#fff;--muted:#a9b4c2}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#030608;color:var(--white);min-height:100vh;overflow-x:hidden}
+.blob{position:fixed;border-radius:50%;filter:blur(70px);z-index:-1;animation:float 14s ease-in-out infinite alternate}
+.b1{width:340px;height:340px;background:#1fdc12;opacity:.38;top:-80px;left:-90px}
+.b2{width:300px;height:300px;background:#fff;opacity:.13;top:38%;right:-120px;animation-delay:-5s}
+.b3{width:380px;height:380px;background:#0d8f3a;opacity:.35;bottom:-140px;left:10%;animation-delay:-9s}
+@keyframes float{to{transform:translate(60px,50px) scale(1.15)}}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.035) 45%,rgba(43,245,30,.07));
+ border:1px solid rgba(255,255,255,.18);border-radius:24px;backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);
+ box-shadow:inset 0 1px 1px rgba(255,255,255,.35),inset 0 -8px 18px rgba(255,255,255,.04),0 10px 30px rgba(0,0,0,.4)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.5;cursor:default}
+.btn{padding:13px 20px;border-radius:999px;font-weight:700;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);box-shadow:inset 0 1px 1px rgba(255,255,255,.4)}
+.btn.green{background:linear-gradient(180deg,#6bff5f,#1ecb13);color:#02180a;border-color:#8dff84;box-shadow:0 6px 22px rgba(43,245,30,.35),inset 0 1px 2px #fff}
+input{font:inherit;color:#fff;width:100%;padding:13px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);outline:none}
+input:focus{border-color:var(--green)}
+
+#splash{position:fixed;inset:0;z-index:50;background:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity .6s,transform .6s}
+#splash.hide{opacity:0;transform:scale(1.15);pointer-events:none}
+#splash button{width:min(92vw,620px);animation:enter 1.1s cubic-bezier(.2,1.4,.4,1) both,pulse 2.4s 1.2s ease-in-out infinite}
+#splash img{width:100%;display:block}
+#splash p{color:var(--muted);animation:blink 1.8s infinite}
+@keyframes enter{from{opacity:0;transform:scale(.4) skewX(-18deg)}}
+@keyframes pulse{50%{filter:drop-shadow(0 0 22px rgba(43,245,30,.55));transform:scale(1.03)}}
+@keyframes blink{50%{opacity:.3}}
+
+.wrap{max-width:760px;margin:0 auto;padding:12px 14px 110px}
+header{position:sticky;top:8px;z-index:10;display:flex;align-items:center;gap:10px;padding:8px 10px}
+header .logo{height:34px;border-radius:9px;display:block}
+.spacer{flex:1}
+.pill{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.15);font-weight:700;white-space:nowrap}
+.pill b{color:var(--green)}
+.ava{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#10331a;display:flex;align-items:center;justify-content:center;font-weight:800;overflow:hidden;flex:none;border:2px solid var(--green)}
+.ava img{width:100%;height:100%;object-fit:cover}
+.ava.big{width:96px;height:96px;font-size:38px}
+
+h2{font-size:20px;margin:22px 4px 12px}
+.live-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin:16px 4px 8px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:blink 1.4s infinite}
+#live{display:flex;gap:8px;overflow:hidden}
+.drop{flex:0 0 92px;padding:8px;border-radius:18px;text-align:center;font-size:11px;animation:slide .5s}
+.drop .pic{height:46px;font-size:28px}
+.drop div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes slide{from{opacity:0;transform:translateX(-30px)}}
+.hero{margin-top:16px;padding:22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hero h1{font-size:24px;font-style:italic}.hero h1 span{color:var(--green)}
+.hero p{color:var(--muted);font-size:13px;margin-top:4px}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin-top:16px;padding-bottom:4px;scrollbar-width:none}
+.tabs .btn{padding:9px 16px;white-space:nowrap;flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.card .pic{height:120px;font-size:74px}
+.card.king{grid-column:1/-1;border-color:#8dff84;box-shadow:0 0 34px rgba(43,245,30,.35),inset 0 1px 1px #fff}
+.price{padding:7px 18px;border-radius:999px;background:linear-gradient(180deg,#6bff5f,#1ecb13);color:#02180a;font-weight:800}
+.pic{width:100%;display:flex;align-items:center;justify-content:center}
+.pic img{max-width:100%;max-height:100%;object-fit:contain}
+
+.back{margin-top:14px;padding:9px 16px}
+.stage{margin-top:12px;padding:16px;text-align:center}
+.stage>.pic{height:170px;font-size:110px}
+.reel{position:relative;overflow:hidden;margin:14px 0;border-radius:18px;background:rgba(0,0,0,.45);height:128px}
+.reel::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:3px;margin-left:-1.5px;background:var(--green);box-shadow:0 0 14px var(--green)}
+.strip{display:flex;gap:8px;padding:9px 0;will-change:transform}
+.cell{flex:0 0 104px;height:110px;border-radius:14px;padding:6px;font-size:11px;background:rgba(255,255,255,.08);border-bottom:3px solid;display:flex;flex-direction:column;justify-content:space-between;text-align:center}
+.cell .pic{height:64px;font-size:36px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.item{padding:10px;text-align:center;font-size:12px;border-radius:18px;border-bottom:3px solid}
+.item .pic{height:62px;font-size:40px}
+.item small{color:var(--muted);display:block}
+.item b{color:var(--green)}
+.item button{margin-top:6px;padding:6px 10px;font-size:12px}
+
+.panel{padding:18px;margin-top:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row input{flex:1;min-width:140px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;margin-top:14px}
+.stats div{padding:12px 6px;border-radius:18px;background:rgba(0,0,0,.3);font-size:12px;color:var(--muted)}
+.stats b{display:block;font-size:18px;color:#fff}
+
+nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;display:flex;padding:6px;z-index:10;border-radius:999px}
+nav button{flex:1;padding:11px 4px;border-radius:999px;font-weight:700;font-size:14px;color:var(--muted)}
+nav button.on{color:#fff;background:linear-gradient(180deg,rgba(43,245,30,.35),rgba(43,245,30,.12));box-shadow:inset 0 1px 1px rgba(255,255,255,.5)}
+.modal{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.6)}
+.modal.show{display:flex}
+.modal>div{width:100%;max-width:340px;padding:22px;text-align:center;animation:pop .35s cubic-bezier(.2,1.5,.4,1)}
+.modal .pic{height:130px;font-size:90px;margin:10px 0}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);z-index:40;padding:11px 18px;border-radius:999px;background:rgba(10,30,14,.95);border:1px solid var(--green);opacity:0;pointer-events:none;transition:.3s;white-space:nowrap;font-size:14px}
+#toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){.blob,#splash button{animation:none}}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+<div id="splash">
+  <button id="enter" aria-label="Войти в PANDA GAME"><img src="logo.png" alt="PANDA GAME"></button>
+  <p>Нажми на логотип</p>
+</div>
+
+<div class="wrap">
+  <header class="glass">
+    <button data-go="home"><img class="logo" src="logo.png" alt="PANDA GAME"></button>
+    <div class="spacer"></div>
+    <button class="pill" data-go="profile"><b id="bal">0</b> G ＋</button>
+    <button class="ava" id="headAva" data-go="profile" aria-label="Профиль"></button>
+  </header>
+  <main id="view"></main>
+</div>
+
+<nav class="glass">
+  <button data-go="home">🏠 Главная</button>
+  <button data-go="cases">🎁 Кейсы</button>
+  <button data-go="profile">👤 Профиль</button>
+</nav>
+<div class="modal" id="modal"></div>
+<div id="toast"></div>
+
+<script>
+/* =====================================================================
+   НАСТРОЙКИ — меняйте здесь.
+   price у кейса — цена открытия; price у предмета — за сколько продаётся.
+   chance — шанс выпадения (в сумме удобно держать 100).
+   Картинки лежат рядом с index.html.
+   ===================================================================== */
+const START_BALANCE = 500;
+const MAX_TOPUP = 100000;
+const CASES = [
+  {id:"ny1", cat:"ny", name:"Снеговик", price:10, img:"case1.png", items:[
+    {name:"G22", img:"g22.png", price:2, chance:40},
+    {name:"USP", img:"usp.png", price:5, chance:28},
+    {name:"P350", img:"p350.png", price:9, chance:17},
+    {name:"UMP45", img:"ump45.png", price:18, chance:10},
+    {name:"AKR", img:"akr.png", price:40, chance:4},
+    {name:"M9 Bayonet", img:"m9.png", price:120, chance:1}
+  ]},
+  {id:"ny2", cat:"ny", name:"Ёлочный", price:25, img:"case2.png", items:[
+    {name:"USP", img:"usp.png", price:6, chance:40},
+    {name:"MP7", img:"mp7.png", price:12, chance:28},
+    {name:"P90", img:"p90.png", price:22, chance:17},
+    {name:"FAMAS", img:"famas.png", price:45, chance:10},
+    {name:"AWM", img:"awm.png", price:100, chance:4},
+    {name:"Karambit", img:"karambit.png", price:300, chance:1}
+  ]},
+  {id:"ny3", cat:"ny", name:"Подарок Санты", price:50, img:"case3.png", items:[
+    {name:"P350", img:"p350.png", price:12, chance:40},
+    {name:"UMP45", img:"ump45.png", price:25, chance:28},
+    {name:"M4", img:"m4.png", price:45, chance:17},
+    {name:"AKR12", img:"akr12.png", price:90, chance:10},
+    {name:"AWM", img:"awm.png", price:200, chance:4},
+    {name:"Butterfly", img:"butterfly.png", price:600, chance:1}
+  ]},
+  {id:"so1", cat:"so", name:"Standoff Старт", price:40, img:"case4.png", items:[
+    {name:"G22", img:"g22.png", price:10, chance:40},
+    {name:"P350", img:"p350.png", price:20, chance:28},
+    {name:"MP7", img:"mp7.png", price:36, chance:17},
+    {name:"FAMAS", img:"famas.png", price:72, chance:10},
+    {name:"M4", img:"m4.png", price:160, chance:4},
+    {name:"M9 Bayonet", img:"m9.png", price:480, chance:1}
+  ]},
+  {id:"so2", cat:"so", name:"Standoff Штурм", price:100, img:"case5.png", items:[
+    {name:"Desert Eagle", img:"deagle.png", price:25, chance:40},
+    {name:"P90", img:"p90.png", price:50, chance:28},
+    {name:"AKR12", img:"akr12.png", price:90, chance:17},
+    {name:"M40", img:"m40.png", price:180, chance:10},
+    {name:"AWM", img:"awm.png", price:400, chance:4},
+    {name:"Karambit", img:"karambit.png", price:1200, chance:1}
+  ]},
+  {id:"so3", cat:"so", name:"Standoff Легенда", price:150, img:"case6.png", items:[
+    {name:"Desert Eagle", img:"deagle.png", price:38, chance:40},
+    {name:"FAMAS", img:"famas.png", price:75, chance:28},
+    {name:"M4", img:"m4.png", price:135, chance:17},
+    {name:"AKR", img:"akr.png", price:270, chance:10},
+    {name:"AWM", img:"awm.png", price:600, chance:4},
+    {name:"Butterfly", img:"butterfly.png", price:1800, chance:1}
+  ]},
+  {id:"pd1", cat:"panda", name:"Panda Silver", price:30, img:"case7.png", items:[
+    {name:"USP", img:"usp.png", price:8, chance:40},
+    {name:"UMP45", img:"ump45.png", price:15, chance:28},
+    {name:"P90", img:"p90.png", price:27, chance:17},
+    {name:"M40", img:"m40.png", price:54, chance:10},
+    {name:"AKR", img:"akr.png", price:120, chance:4},
+    {name:"M9 Bayonet", img:"m9.png", price:360, chance:1}
+  ]},
+  {id:"pd2", cat:"panda", name:"Panda Gold", price:80, img:"case8.png", items:[
+    {name:"Desert Eagle", img:"deagle.png", price:20, chance:40},
+    {name:"MP7", img:"mp7.png", price:40, chance:28},
+    {name:"FAMAS", img:"famas.png", price:72, chance:17},
+    {name:"AKR12", img:"akr12.png", price:144, chance:10},
+    {name:"AWM", img:"awm.png", price:320, chance:4},
+    {name:"Karambit", img:"karambit.png", price:960, chance:1}
+  ]},
+  {id:"pd3", cat:"panda", name:"Panda Diamond", price:200, img:"case9.png", items:[
+    {name:"Desert Eagle", img:"deagle.png", price:50, chance:40},
+    {name:"P90", img:"p90.png", price:100, chance:28},
+    {name:"M4", img:"m4.png", price:180, chance:17},
+    {name:"AKR", img:"akr.png", price:360, chance:10},
+    {name:"AWM", img:"awm.png", price:800, chance:4},
+    {name:"Butterfly", img:"butterfly.png", price:2400, chance:1}
+  ]},
+  {id:"king", cat:"king", name:"Королевский", price:300, img:"case10.png", items:[
+    {name:"M40", img:"m40.png", price:75, chance:40},
+    {name:"M4", img:"m4.png", price:150, chance:28},
+    {name:"AKR", img:"akr.png", price:270, chance:17},
+    {name:"AWM", img:"awm.png", price:540, chance:10},
+    {name:"Karambit", img:"karambit.png", price:1200, chance:4},
+    {name:"Butterfly", img:"butterfly.png", price:3600, chance:1}
+  ]}
+];
+/* ===================================================================== */
+
+const CATS = {all:"Все", ny:"🎄 Новогодние", so:"🔫 Standoff", panda:"🐼 Панда", king:"👑 Королевский"};
+const EMOJI = {ny:"🎄", so:"🎯", panda:"🐼", king:"👑"};
+const $ = s => document.querySelector(s);
+const KEY = "panda_game_v1";
+const fresh = () => ({balance:START_BALANCE, name:"Игрок", avatar:"", inv:[], opened:0, best:0});
+let S = fresh();
+try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch(e) {}
+let view = "home", cat = "all", busy = false;
+
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {}
+  $("#bal").textContent = S.balance;
+  avatar($("#headAva"));
+}
+function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; }
+function button(cls, text, fn){ const b=el("button",cls,text); b.onclick=fn; return b; }
+function pic(src, fallback){
+  const box=el("div","pic"), img=new Image();
+  // пробуем разные варианты имени: case1.png, case1.jpg, Case1.png, case1.png.png ...
+  const base=src.replace(/\.\w+$/,""), names=[base, base[0].toUpperCase()+base.slice(1)];
+  const list=[src];
+  for(const n of names) for(const e of ["png","jpg","jpeg","webp","PNG","JPG","png.png","png.jpg"]) list.push(n+"."+e);
+  let k=0;
+  img.alt=""; img.onerror=()=>{ if(++k<list.length) img.src=list[k]; else box.textContent=fallback; };
+  img.src=list[0]; box.append(img); return box;
+}
+function avatar(box){
+  box.textContent="";
+  if(S.avatar){ const i=new Image(); i.src=S.avatar; i.alt=""; box.append(i); }
+  else box.textContent=(S.name[0]||"?").toUpperCase();
+}
+function toast(t){ const x=$("#toast"); x.textContent=t; x.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>x.classList.remove("show"),2200); }
+function rnd(){ return crypto.getRandomValues(new Uint32Array(1))[0]/4294967296; }
+function roll(items){
+  let r = rnd()*items.reduce((s,i)=>s+i.chance,0);
+  for(const i of items){ r-=i.chance; if(r<0) return i; }
+  return items[items.length-1];
+}
+function color(item, c){ const k=item.price/c.price; return k>=4?"#ffd84a":k>=1.5?"#2bf51e":k>=.8?"#ffffff":"#6d7785"; }
+
+/* ---------- экраны ---------- */
+function go(v){
+  if(busy){ toast("Дождитесь открытия кейса"); return; }
+  view=v; render(); scrollTo(0,0);
+}
+function render(){
+  const root=$("#view"); root.textContent="";
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on", b.dataset.go===(view.startsWith("case:")?"cases":view)));
+  if(view==="home") home(root);
+  else if(view==="cases") cases(root);
+  else if(view==="profile") profile(root);
+  else caseScreen(root, CASES.find(c=>c.id===view.slice(5)));
+}
+function caseCard(c){
+  const b=button("card glass"+(c.cat==="king"?" king":""),undefined,()=>go("case:"+c.id));
+  b.append(pic(c.img,EMOJI[c.cat]), el("strong","",c.name), el("span","price",c.price+" G"));
+  return b;
+}
+function home(root){
+  const t=el("div","live-title"); t.append(el("span","dot"), "LIVE выигрыши (демо)");
+  const live=el("div"); live.id="live"; feed.forEach(d=>live.append(dropCard(d)));
+  const hero=el("section","hero glass"), h=el("div"), title=el("h1","","PANDA "); title.append(el("span","","GAME"));
+  h.append(title, el("p","","Новогодний сезон: открывай кейсы и собирай коллекцию"));
+  hero.append(h, button("btn green","Открыть",()=>{cat="ny";go("cases")}));
+  const g=el("div","grid"); ["king","pd3","ny3","so3"].forEach(id=>{const c=CASES.find(x=>x.id===id); if(c) g.append(caseCard(c));});
+  root.append(t, live, hero, el("h2","","Популярные"), g);
+}
+function cases(root){
+  const tabs=el("div","tabs");
+  for(const k in CATS) tabs.append(button("btn"+(k===cat?" green":""),CATS[k],()=>{cat=k;render()}));
+  const g=el("div","grid"); CASES.filter(c=>cat==="all"||c.cat===cat).forEach(c=>g.append(caseCard(c)));
+  root.append(tabs, el("h2","","Кейсы"), g);
+}
+function itemCard(i, c){
+  const d=el("div","item glass"); d.style.borderBottomColor=color(i,c);
+  d.append(pic(i.img,"🔫"), el("div","",i.name)); return d;
+}
+function cell(i, c){
+  const d=el("div","cell"); d.style.borderBottomColor=color(i,c);
+  d.append(pic(i.img,"🔫"), el("div","",i.name)); return d;
+}
+function caseScreen(root, c){
+  const stage=el("section","stage glass"), art=pic(c.img,EMOJI[c.cat]);
+  const openBtn=button("btn green","Открыть за "+c.price+" G",()=>open(c, stage, art, openBtn));
+  stage.append(el("h2","",c.name), art, openBtn);
+  const g=el("div","items"), total=c.items.reduce((s,i)=>s+i.chance,0);
+  c.items.forEach(i=>{ const d=itemCard(i,c); d.append(el("b","",i.price+" G"), el("small","","шанс "+(i.chance/total*100).toFixed(1).replace(".0","")+"%")); g.append(d); });
+  root.append(button("btn back","← Кейсы",()=>go("cases")), stage, el("h2","","Что внутри"), g);
+}
+function open(c, stage, art, btn){
+  if(busy) return;
+  if(S.balance<c.price){ toast("Не хватает голды — пополните баланс"); return; }
+  busy=true; btn.disabled=true;
+  const win=roll(c.items), uid=Date.now()+""+Math.floor(rnd()*1e6);
+  // результат записывается сразу: если закрыть страницу, предмет не пропадёт
+  S.balance-=c.price; S.opened++; S.best=Math.max(S.best,win.price);
+  S.inv.unshift({uid, name:win.name, img:win.img, price:win.price}); save();
+  const reel=el("div","reel"), strip=el("div","strip"), WIN=40;
+  for(let n=0;n<48;n++) strip.append(cell(n===WIN?win:roll(c.items), c));
+  reel.append(strip);
+  const old=stage.querySelector(".reel"); if(old) old.remove();
+  art.style.display="none"; stage.insertBefore(reel, btn);
+  const step=112, target=WIN*step+52-reel.clientWidth/2+(rnd()*70-35);
+  strip.getBoundingClientRect();
+  strip.style.transition="transform 5s cubic-bezier(.1,.75,.12,1)";
+  strip.style.transform="translateX("+(-target)+"px)";
+  setTimeout(()=>{
+    busy=false; btn.disabled=false; btn.textContent="Открыть ещё за "+c.price+" G";
+    feed.unshift({who:S.name, name:win.name, img:win.img, price:win.price}); feed.length=Math.min(feed.length,12);
+    result(win, uid);
+  }, 5200);
+}
+function result(win, uid){
+  const m=$("#modal"), box=el("div","glass"); m.textContent="";
+  const close=()=>m.classList.remove("show");
+  const row=el("div","row"); row.style.justifyContent="center"; row.style.marginTop="14px";
+  row.append(button("btn","В инвентарь",close), button("btn green","Продать за "+win.price+" G",()=>{sell(uid);close();}));
+  box.append(el("h2","","Вам выпало!"), pic(win.img,"🔫"), el("strong","",win.name), row);
+  m.append(box); m.classList.add("show");
+}
+function sell(uid){
+  const n=S.inv.findIndex(i=>i.uid===uid); if(n<0) return;
+  const [i]=S.inv.splice(n,1); S.balance+=i.price; save(); toast("+"+i.price+" G");
+}
+function profile(root){
+  const top=el("section","panel glass"), r=el("div","row"), ava=el("div","ava big"); avatar(ava);
+  const info=el("div"); info.append(el("h2","",S.name));
+  const file=el("input"); file.type="file"; file.accept="image/*"; file.hidden=true;
+  file.onchange=()=>setAvatar(file.files[0]);
+  info.append(button("btn","📷 Сменить аватарку",()=>file.click()), file);
+  r.append(ava, info);
+  const nameRow=el("div","row"); nameRow.style.marginTop="14px";
+  const name=el("input"); name.value=S.name; name.maxLength=20; name.placeholder="Ваше имя";
+  nameRow.append(name, button("btn","Сохранить",()=>{ const v=name.value.trim(); if(!v){toast("Введите имя");return;} S.name=v; save(); render(); toast("Имя сохранено"); }));
+  const stats=el("div","stats");
+  [["Баланс",S.balance+" G"],["Открыто",S.opened],["Лучший дроп",S.best+" G"]].forEach(([k,v])=>{const d=el("div"); d.append(el("b","",v), k); stats.append(d);});
+  top.append(r, nameRow, stats);
+
+  const pay=el("section","panel glass"), sum=el("input"); sum.type="number"; sum.inputMode="numeric"; sum.min=1; sum.placeholder="Сумма в G";
+  const add=v=>{ if(!Number.isInteger(v)||v<1||v>MAX_TOPUP){toast("Введите число от 1 до "+MAX_TOPUP);return;} S.balance+=v; save(); render(); toast("Начислено "+v+" G"); };
+  const quick=el("div","row"); quick.style.marginBottom="10px";
+  [100,300,1000].forEach(v=>quick.append(button("btn","+"+v,()=>add(v))));
+  const pr=el("div","row"); pr.append(sum, button("btn green","Пополнить",()=>add(Number(sum.value))));
+  pay.append(el("h2","","Пополнение"), quick, pr);
+
+  const inv=el("div","items");
+  S.inv.forEach(i=>{ const d=el("div","item glass"); d.append(pic(i.img,"🔫"), el("div","",i.name), button("btn","Продать "+i.price+" G",()=>{sell(i.uid);render();})); inv.append(d); });
+  root.append(top, pay, el("h2","","Инвентарь ("+S.inv.length+")"), S.inv.length?inv:el("p","","Пока пусто — откройте первый кейс."));
+}
+function setAvatar(f){
+  if(!f) return;
+  const url=URL.createObjectURL(f), img=new Image();
+  img.onload=()=>{ const cv=document.createElement("canvas"); cv.width=cv.height=192; const s=Math.min(img.width,img.height);
+    cv.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,192,192);
+    S.avatar=cv.toDataURL("image/jpeg",.85); URL.revokeObjectURL(url); save(); render(); };
+  img.onerror=()=>{URL.revokeObjectURL(url); toast("Не удалось открыть картинку");};
+  img.src=url;
+}
+
+/* ---------- live-лента (демо: выдуманные игроки) ---------- */
+function fakeDrop(){
+  const c=CASES[Math.floor(rnd()*CASES.length)], i=roll(c.items);
+  const names=["Макс","Kira","Dimon","Артём","PandaPro","Sonya","Vlad","Лёха"];
+  return {who:names[Math.floor(rnd()*names.length)], name:i.name, img:i.img, price:i.price};
+}
+function dropCard(d){
+  const x=el("div","drop glass"); x.append(pic(d.img,"🔫"), el("div","",d.name), el("div","",d.who)); return x;
+}
+const feed=Array.from({length:10},fakeDrop);
+setInterval(()=>{
+  const d=fakeDrop(); feed.unshift(d); feed.length=12;
+  const live=$("#live"); if(live){ live.prepend(dropCard(d)); while(live.children.length>12) live.lastChild.remove(); }
+},3000);
+
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+$("#enter").onclick=()=>{ $("#splash").classList.add("hide"); setTimeout(()=>$("#splash").remove(),700); };
+save(); render();
+</script>
+</body>
+</html>

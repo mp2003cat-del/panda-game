@@ -1,0 +1,31 @@
+Положите картинки в эту же папку (PNG, лучше квадратные, с прозрачным фоном).
+
+КЕЙСЫ:
+case1.png — Снеговик
+case2.png — Ёлочный
+case3.png — Подарок Санты
+case4.png — Standoff Старт
+case5.png — Standoff Штурм
+case6.png — Standoff Легенда
+case7.png — Panda Silver
+case8.png — Panda Gold
+case9.png — Panda Diamond
+case10.png — Королевский
+
+ОРУЖИЕ:
+g22.png — G22
+usp.png — USP
+p350.png — P350
+deagle.png — Desert Eagle
+ump45.png — UMP45
+mp7.png — MP7
+p90.png — P90
+famas.png — FAMAS
+m4.png — M4
+akr.png — AKR
+akr12.png — AKR12
+m40.png — M40
+awm.png — AWM
+m9.png — M9 Bayonet
+karambit.png — Karambit
+butterfly.png — Butterfly

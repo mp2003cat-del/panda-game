@@ -616,7 +616,7 @@ function upgrade(root){
 }
 
 /* ---------- контракт ---------- */
-const C_MIN=3, C_MAX=10, C_MAX_SUM=1000, C_LOSE=60; // C_LOSE — шанс проигрыша, %
+const C_MIN=3, C_MAX=10, C_MAX_SUM=1000, C_LOSE=20; // C_LOSE — шанс проигрыша, %
 let cSel=new Set();
 function contract(root){
   cSel=new Set([...cSel].filter(uid=>S.inv.some(i=>i.uid===uid)));
@@ -630,7 +630,7 @@ function contract(root){
   panel.append(h, el("p","csub","Добавьте минимум 3 предмета на сумму от 0.5 G до 1000 G"));
   const items=S.inv.filter(i=>cSel.has(i.uid)), count=items.length, sum=items.reduce((s,i)=>s+i.price,0);
   const tot=el("div","csum"); tot.append(el("b","",sum+""), " G"); panel.append(tot);
-  if(sum>0){ const ch=el("div","cchance"); ch.innerHTML="Шанс выигрыша: <b>40%</b> · Выпадет предмет от "+Math.max(1,Math.round(sum*0.4))+" до "+sum*2+" G"; panel.append(ch); }
+  if(sum>0){ const ch=el("div","cchance"); ch.innerHTML="Шанс выигрыша: <b>80%</b> · Выпадет предмет от "+Math.max(1,Math.round(sum*0.4))+" до "+sum*2+" G"; panel.append(ch); }
   const scale=el("div","cscale"), bar=el("div","cbar"), fill=el("span","cfill"); fill.style.width=(count/C_MAX*100)+"%";
   bar.append(fill); scale.append(el("span","cmin","MIN"), bar);
   const ticks=el("div","cticks"); for(let n=0;n<=10;n++) ticks.append(el("span","",n)); scale.append(ticks);

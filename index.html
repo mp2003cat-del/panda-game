@@ -679,7 +679,7 @@ function profile(root){
 
   const promoPanel=el("section","panel glass promo-panel");
   promoPanel.append(el("h2","","Промокод"));
-  promoPanel.append(el("p","","ADMIN411 действует 48 часов: в кейсах шанс предметов дороже медианной цены увеличивается в 1,5 раза; шанс апгрейда увеличивается на 15% относительно базового; шанс пройти дверь в особняке увеличивается на 20% относительно базового. Бонусы применяются сервером."));
+  promoPanel.append(el("p","","Бонусы применяются сервером."));
   const promoRow=el("div","row"), promoInput=el("input"), promoBtn=button("btn green","Активировать",redeem);
   promoInput.placeholder="Введите промокод";
   promoInput.autocomplete="off";
@@ -693,7 +693,7 @@ function profile(root){
     promoStatus.textContent="ADMIN411 активирован · "+promoTimeLeft();
     promoInput.disabled=true; promoBtn.disabled=true;
   } else {
-    promoStatus.textContent="Срок действия бонуса — 48 часов с момента активации.";
+    promoStatus.textContent="Промокоды тут @sensey_golds";
   }
   promoPanel.append(promoRow,promoStatus);
 

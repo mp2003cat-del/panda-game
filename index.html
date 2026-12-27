@@ -286,6 +286,28 @@ header .spacer{min-width:0}header .ava{width:36px;height:36px}header .topup{font
 .mgo{width:100%;margin-top:10px;padding:17px;border-radius:18px;font-size:17px;font-weight:900;background:linear-gradient(180deg,#ffd978,#e59a22);color:#2a1700;box-shadow:0 6px 20px rgba(240,170,40,.3),inset 0 1px 2px #fff}
 .mgo.wait{background:#322d39;color:#b9b0cc;box-shadow:none}
 @media (prefers-reduced-motion:reduce){.flame,.halo,.mdoor.live .mframe,.mscene.shake{animation:none!important}}
+
+/* пачки кейсов */
+.qty{display:flex;gap:6px;justify-content:center;margin:0 0 10px}
+.qty button{flex:1;max-width:56px;padding:10px 0;border-radius:14px;background:#232028;border:1px solid rgba(255,255,255,.1);font-weight:800}
+.qty button.on{border-color:var(--green);color:var(--green);box-shadow:0 0 14px rgba(43,245,30,.3)}
+.reels.multi{display:grid;gap:6px;margin:12px 0}
+.reels.two{grid-template-columns:1fr 1fr}
+.reels.multi .reel{margin:0;height:80px;min-width:0}
+.reels.multi .cell{flex-basis:74px;height:62px;padding:4px;font-size:9px;overflow:hidden}
+.reels.multi .cell .pic{height:36px}
+.reels.multi .cell>div:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wingrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:46vh;overflow-y:auto;margin-top:12px}
+.modal .wingrid .pic{height:48px;margin:0;font-size:30px}
+.wingrid .item{padding:8px 4px;font-size:11px}
+
+/* вход по ID */
+.login{text-align:center}
+.login p{color:var(--muted);font-size:14px;margin:6px 0 12px}
+.login .btn{width:100%}
+.modal .login input{text-align:center;font-size:20px;margin-bottom:10px}
+.login .code{font-size:64px;font-weight:900;color:var(--green);line-height:1.2}
+.login .btn+.btn{margin-top:8px}
 </style>
 </head>
 <body>
@@ -352,12 +374,18 @@ const API_BASE = (window.PANDA_API_BASE || "https://q8hcdenmq2.apps.bot-hosting.
 const tg = window.Telegram?.WebApp;
 let apiUser = null, botUsername = "";
 const initData = tg?.initData || "";
+const SKEY = "panda_session";
+let session = "";
+try { session = localStorage.getItem(SKEY) || ""; } catch(e) {}
+const authed = () => !!(initData || session);
+function setSession(t){ session=t; try{ t?localStorage.setItem(SKEY,t):localStorage.removeItem(SKEY); }catch(e){} }
 async function api(path, body){
-  const opt={headers:{"X-Telegram-Init-Data":initData}};
+  const opt={headers:initData?{"X-Telegram-Init-Data":initData}:session?{"X-Site-Session":session}:{}};
   if(body){ opt.method="POST"; opt.headers["Content-Type"]="application/json"; opt.body=JSON.stringify(body); }
   let r;
   try{ r=await fetch(API_BASE+path,opt); }catch(e){ throw new Error("Нет связи с сервером"); }
   const d=await r.json().catch(()=>({}));
+  if(r.status===401 && session && !initData){ dropAccount(); throw new Error("Войдите по ID ещё раз"); }
   if(!r.ok) throw new Error(d.error||"Ошибка сервера");
   return d;
 }
@@ -366,7 +394,7 @@ function applyState(d){
   S.balance=Number(d.user.site_balance||0); S.inv=d.inventory; S.bonuses=d.bonuses; S.opened=d.opened; S.best=d.best; S.mansion=d.mansion||null; save();
 }
 async function refreshServerWallet(){
-  if(!initData||busy) return;
+  if(!authed()||busy) return;
   try{
     const d=await api("/api/me");
     if(busy) return;
@@ -380,21 +408,21 @@ async function initTelegramAccount(){
     const cfg=await api("/api/config");
     botUsername=cfg.bot_username||""; CASES=cfg.cases; UP=cfg.upgrade; CT=cfg.contract; MS=cfg.mansion||null;
     feed.push(...Array.from({length:10},fakeDrop));
-    if(initData) await refreshServerWallet(); else toast("Откройте сайт через Telegram-бота");
+    if(authed()) await refreshServerWallet();
     render();
   }catch(e){ toast(e.message); }
 }
 // общий путь для всех игровых действий: true, если можно играть
 function canPlay(){
   if(busy) return false;
-  if(!apiUser){ toast("Откройте сайт через Telegram-бота"); return false; }
+  if(!apiUser){ toast("Войдите по ID или откройте сайт через бота"); return false; }
   return true;
 }
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) refreshServerWallet(); });
 function openBotTransfer(mode){
   if(!botUsername){ toast("Нет связи с ботом"); return; }
   const link = "https://t.me/"+botUsername+"?start="+(mode==="in"?"sitein":"siteout");
-  if(tg?.openTelegramLink){ tg.openTelegramLink(link); tg.close(); } else location.href=link;
+  if(initData && tg?.openTelegramLink){ tg.openTelegramLink(link); tg.close(); } else location.href=link;
 }
 let S = {balance:0, name:"Игрок", avatar:"", inv:[], bonuses:[], opened:0, best:0, fast:false};
 // в браузере хранится только настройка прокрутки; всё остальное приходит с сервера
@@ -405,6 +433,9 @@ function save(){
   try { localStorage.setItem(KEY, JSON.stringify({fast:S.fast})); } catch(e) {}
   $("#bal").textContent = Number(S.balance || 0).toFixed(2);
   avatar($("#headAva"));
+  const top=$(".topup"), guest=!initData&&!session;
+  top.textContent=guest?"Войти":"Профиль";
+  top.onclick=()=>guest?loginModal():go("profile");
 }
 function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; }
 function button(cls, text, fn){ const b=el("button",cls,text); b.onclick=fn; return b; }
@@ -440,6 +471,7 @@ function go(v){
 function render(){
   const root=$("#view"); root.textContent="";
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on", b.dataset.go===(view.startsWith("case:")?"cases":(view==="upgrade"||view==="contract"||view==="mansion")?"home":view)));
+  if(!authed() && ["home","profile","bonuses"].includes(view)) root.append(loginPanel());
   if(view==="home") home(root);
   else if(view==="cases") cases(root);
   else if(view==="profile") profile(root);
@@ -494,41 +526,69 @@ function cell(i, c){
   const d=el("div","cell"); d.style.borderBottomColor=color(i,c);
   d.append(pic(i.img,"gun"), el("div","",i.name)); return d;
 }
+const QTY=[1,2,3,4,5,10];
+let openQty=1;
+const money=v=>+v.toFixed(2);
+function openLabel(c,again){ return (again?"Открыть ещё ":"Открыть ")+(openQty>1?openQty+" шт. ":"")+"за "+money(c.price*openQty)+" G"; }
 function caseScreen(root, c){
   const stage=el("section","stage"), art=pic(c.img,"cases");
   art.classList.add("art");
-  const openBtn=button("btn green","Открыть за "+c.price+" G",()=>open(c, stage, art, openBtn));
+  const openBtn=button("btn green","",()=>open(c, stage, art, openBtn));
+  openBtn.textContent=openLabel(c);
+  const qty=el("div","qty");
+  QTY.forEach(n=>{ const b=button(n===openQty?"on":"","x"+n,()=>{ if(busy) return; openQty=n; [...qty.children].forEach(x=>x.classList.toggle("on",x===b)); openBtn.textContent=openLabel(c); }); qty.append(b); });
   const fast=button("fast"+(S.fast?" on":""),"Быстрая прокрутка",()=>{ if(busy) return; S.fast=!S.fast; fast.classList.toggle("on",S.fast); save(); });
   fast.prepend(ic("fast")); fast.append(el("i"));
-  stage.append(el("h2","",c.name), art, openBtn, fast);
+  stage.append(el("h2","",c.name), art, qty, openBtn, fast);
   const g=el("div","items"), total=c.items.reduce((s,i)=>s+i.chance,0);
   c.items.forEach(i=>{ const d=itemCard(i,c); d.append(el("b","",i.price+" G"), el("small","","шанс "+(i.chance/total*100).toFixed(1).replace(".0","")+"%")); g.append(d); });
   root.append(button("btn back","← Кейсы",()=>go("cases")), stage, el("h2","","Что внутри"), g);
 }
 async function open(c, stage, art, btn){
   if(!canPlay()) return;
-  if(S.balance<c.price){ toast("Не хватает голды — пополните баланс"); return; }
+  const n=openQty, cost=money(c.price*n);
+  if(S.balance<cost){ toast("Не хватает голды — пополните баланс"); return; }
   busy=true; btn.disabled=true;
   let d;
-  try{ d=await api("/api/open",{case:c.id}); }
+  try{ d=await api("/api/open",{case:c.id,count:n}); }
   catch(e){ busy=false; btn.disabled=false; toast(e.message); return; }
-  const win=d.item;
-  S.balance-=c.price; save();
-  const reel=el("div","reel"), strip=el("div","strip"), WIN=40;
-  for(let n=0;n<48;n++) strip.append(cell(n===WIN?win:roll(c.items), c));
-  reel.append(strip);
-  const old=stage.querySelector(".reel"); if(old) old.remove();
-  art.style.display="none"; stage.insertBefore(reel, btn);
-  const step=112, target=WIN*step+52-reel.clientWidth/2+(rnd()*70-35);
-  strip.getBoundingClientRect();
-  const spin=S.fast?900:5000;
-  strip.style.transition="transform "+spin+"ms cubic-bezier(.1,.75,.12,1)";
-  strip.style.transform="translateX("+(-target)+"px)";
+  const wins=d.items||[d.item];
+  S.balance-=c.price*wins.length; save();
+  const multi=wins.length>1, box=el("div","reels"+(multi?" multi":"")+(wins.length>5?" two":"")), WIN=40;
+  const step=multi?82:112, half=multi?37:52, jitter=multi?46:70, spin=S.fast?900:5000;
+  const old=stage.querySelector(".reels"); if(old) old.remove();
+  art.style.display="none"; stage.insertBefore(box, stage.querySelector(".qty"));
+  wins.forEach(win=>{
+    const reel=el("div","reel"), strip=el("div","strip");
+    for(let k=0;k<48;k++) strip.append(cell(k===WIN?win:roll(c.items), c));
+    reel.append(strip); box.append(reel);
+    const target=WIN*step+half-reel.clientWidth/2+(rnd()*jitter-jitter/2);
+    strip.getBoundingClientRect();
+    strip.style.transition="transform "+spin+"ms cubic-bezier(.1,.75,.12,1)";
+    strip.style.transform="translateX("+(-target)+"px)";
+  });
   setTimeout(()=>{
-    busy=false; btn.disabled=false; btn.textContent="Открыть ещё за "+c.price+" G";
-    feed.unshift({who:S.name, name:win.name, img:win.img, price:win.price}); feed.length=Math.min(feed.length,12);
-    applyState(d); result(win, win.uid);
+    busy=false; btn.disabled=false; btn.textContent=openLabel(c,true);
+    wins.forEach(w=>feed.unshift({who:S.name, name:w.name, img:w.img, price:w.price})); feed.length=Math.min(feed.length,12);
+    applyState(d);
+    if(multi) results(wins); else result(wins[0], wins[0].uid);
   }, spin+200);
+}
+function results(wins){
+  const m=$("#modal"), box=el("div","glass"), grid=el("div","wingrid"); m.textContent="";
+  const close=()=>m.classList.remove("show"), total=money(wins.reduce((s,w)=>s+w.price,0));
+  wins.forEach(w=>{ const i=el("div","item glass"); i.append(pic(w.img,"gun"), el("div","",w.name), el("b","",w.price+" G")); grid.append(i); });
+  const row=el("div","row"); row.style.justifyContent="center"; row.style.marginTop="14px";
+  row.append(button("btn","В инвентарь",close), button("btn green","Продать всё за "+total+" G",async()=>{ close(); await sellMany(wins.map(w=>w.uid)); }));
+  box.append(el("h2","","Вам выпало: "+wins.length), grid, row);
+  m.append(box); m.classList.add("show");
+}
+async function sellMany(uids){
+  if(selling||!canPlay()) return;
+  selling=true;
+  try{ const d=await api("/api/sell_many",{uids}); applyState(d); toast("+"+d.sold+" G"); }
+  catch(e){ toast(e.message); }
+  selling=false;
 }
 function result(win, uid){
   const m=$("#modal"), box=el("div","glass"); m.textContent="";
@@ -567,7 +627,61 @@ function profile(root){
 
   const inv=el("div","items");
   S.inv.forEach(i=>{ const d=el("div","item glass"); d.append(pic(i.img,"gun"), el("div","",i.name), button("btn","Продать "+i.price+" G",async()=>{await sell(i.uid);render();})); inv.append(d); });
+  if(session && !initData) transfer.append(button("btn back","Выйти из аккаунта",logout));
   root.append(top, transfer, el("h2","","Инвентарь ("+S.inv.length+")"), S.inv.length?inv:el("p","","Пока пусто — откройте первый кейс."));
+}
+
+/* ---------- вход по ID из браузера ---------- */
+let loginRun=0;
+function loginPanel(){
+  const p=el("section","panel glass login");
+  p.append(el("strong","","Вы зашли через браузер"), el("p","","Войдите, чтобы играть со своим балансом."), button("btn green","Войти по ID",loginModal));
+  return p;
+}
+function dropAccount(){
+  setSession(""); apiUser=null;
+  Object.assign(S,{balance:0,name:"Игрок",avatar:"",inv:[],bonuses:[],opened:0,best:0,mansion:null});
+  busy=false; save(); render();
+}
+async function logout(){
+  if(busy) return;
+  try{ await api("/api/logout",{}); }catch(e){}
+  dropAccount();
+}
+function loginModal(){
+  const m=$("#modal"), box=el("div","glass login"); m.textContent=""; const run=++loginRun;
+  const close=()=>{ loginRun++; m.classList.remove("show"); };
+  const input=el("input"); input.inputMode="numeric"; input.placeholder="Ваш Telegram ID";
+  const send=button("btn green","Получить запрос в бота",async()=>{
+    const id=input.value.trim();
+    if(!/^\d{3,15}$/.test(id)){ toast("Введите ID цифрами"); return; }
+    send.disabled=true;
+    let d;
+    try{ d=await api("/api/login/start",{id}); }
+    catch(e){ send.disabled=false; toast(e.message); return; }
+    if(run!==loginRun) return;
+    box.textContent="";
+    const note=el("p","","Откройте бота и нажмите это число. Если сообщения нет, проверьте ID и запустите бота командой /start.");
+    box.append(el("h2","","Подтвердите вход"), el("div","code",String(d.code)), note);
+    if(botUsername) box.append(button("btn green","Открыть бота",()=>window.open("https://t.me/"+botUsername,"_blank")));
+    box.append(button("btn","Отмена",close));
+    const until=Date.now()+d.ttl*1000;
+    const fail=t=>{ box.textContent=""; box.append(el("h2","",t), button("btn green","Попробовать снова",loginModal), button("btn","Закрыть",close)); };
+    const poll=async()=>{
+      if(run!==loginRun) return;
+      if(Date.now()>until){ fail("Время вышло"); return; }
+      let r={};
+      try{ r=await api("/api/login/poll",{key:d.key,secret:d.secret}); }catch(e){}
+      if(run!==loginRun) return;
+      if(r.status==="ok"){ setSession(r.token); close(); save(); await refreshServerWallet(); render(); toast("Вы вошли"); return; }
+      if(r.status==="denied"){ fail("Вход отклонён"); return; }
+      if(r.status==="expired"){ fail("Время вышло"); return; }
+      setTimeout(poll,2000);
+    };
+    poll();
+  });
+  box.append(el("h2","","Вход по ID"), el("p","","ID можно узнать в боте: «Профиль» или команда /id."), input, send, button("btn","Отмена",close));
+  m.append(box); m.classList.add("show");
 }
 
 /* ---------- бонусы ---------- */
@@ -581,15 +695,15 @@ async function claim(id){
 }
 function bonuses(root){
   const title=el("h2","title","Бонусы"); title.prepend(ic("bonus")); root.append(title);
-  if(!apiUser){ root.append(el("p","","Откройте сайт через Telegram-бота, чтобы получать бонусы.")); return; }
-  const where={case:["К кейсам",()=>{cat="all";go("cases")}], contract:["К контрактам",()=>go("contract")], upgrade:["К апгрейду",()=>go("upgrade")]};
+  if(!apiUser){ root.append(el("p","","Войдите, чтобы получать бонусы.")); return; }
+  const where={case:["К кейсам",()=>{cat="all";go("cases")}], contract:["К контрактам",()=>go("contract")], upgrade:["К апгрейду",()=>go("upgrade")], doors:["В особняк",()=>go("mansion")], streak:["В особняк",()=>go("mansion")]};
   S.bonuses.forEach(b=>{
     const card=el("section","panel glass bonus"+(b.claimed?" done":"")), head=el("div","bonus-head");
     head.append(el("strong","",b.title), el("span","price","+"+b.reward+" G")); card.append(head);
     const row=el("div","row");
     if(b.claimed) row.append(el("span","bonus-ok","Получено"));
     else if(b.kind==="sub"){
-      row.append(button("btn","Подписаться",()=>{ if(tg?.openTelegramLink) tg.openTelegramLink(b.url); else window.open(b.url,"_blank"); }),
+      row.append(button("btn","Подписаться",()=>{ if(initData && tg?.openTelegramLink) tg.openTelegramLink(b.url); else window.open(b.url,"_blank"); }),
                  button("btn green","Проверить",()=>claim(b.id)));
     } else {
       const bar=el("div","bonus-bar"), fill=el("i"); fill.style.width=(b.progress/b.need*100)+"%"; bar.append(fill);

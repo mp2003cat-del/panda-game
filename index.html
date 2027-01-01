@@ -1334,7 +1334,7 @@ function crashScreen(root){
   autoBox.append(auto);
   const main=el("button","mgo wait","Подождите"); main.disabled=true;
   const plist=el("section","cplayers");
-  const hint=el("p","chint","Шансы, где взорвётся ракета: 1–1.1x 40% · 1.1–1.25x 30% · 1.25–1.5x 15% · 1.5–2x 10% · 2–3x 5%");
+  const hint=el("p","chint","1x - 3x");
   root.append(button("btn back","← Игры",()=>go("home")), head, hist, scene, bar, autoBox, main, plist, hint);
 
   let st=null, t0=0, deadline=0, sending=false, settled=0, lastPhrase="", boomRound=0, parts=[];
@@ -1476,7 +1476,7 @@ function minesScreen(root){
   const diff=el("div","sdiff"), grid=el("div","sgrid"), msg=el("div","smsg"), ladder=el("div","mladder"), main=el("button","mgo");
   const bar=stakeBar(swStake,v=>{ swStake=v; paint(); });
   [3,5,8].forEach(n=>{ const b=button("",String(n)+(n===3?" мины":" мин"),()=>{ if(game||busy) return; swCount=n; swLast=null; swNote=""; paint(); });
-    b.append(el("small","","риск "+SWEEP[n][0]+"% на клетку")); b.dataset.n=n; diff.append(b); });
+    b.append(el("small","","сложность")); b.dataset.n=n; diff.append(b); });
   for(let n=0;n<25;n++){ const c=el("button","scell"); c.setAttribute("aria-label","Клетка "+(n+1)); c.onclick=()=>open(n,c); grid.append(c); }
   root.append(button("btn back","← Игры",()=>go("home")), head, diff, grid, msg, ladder, bar, main);
 
